@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ficha D&D 2024 — Julius Castos (Mago Nv. 2)</title>
+  <title>Ficha D&D 2024 — Celestia (Mago Nv. 2)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Cinzel (serifada clássica) e Inter (leitura limpa) -->
@@ -198,7 +198,7 @@
         <!-- Nome e Subtítulo -->
         <div class="lg:col-span-5">
           <label class="block text-[10px] uppercase tracking-widest text-gold-400 font-semibold">Nome do Personagem</label>
-          <input type="text" id="char-name" value="Julius Castos" onchange="saveState()"
+          <input type="text" id="char-name" value="Celestia" onchange="saveState()"
             class="w-full bg-transparent font-serif text-2xl sm:text-3xl font-bold text-parchment-50 border-b border-gold-500/50 focus:border-gold-400 focus:outline-none pb-1" />
           <p class="text-xs text-parchment-200 mt-1">D&amp;D 2024 (5.5e) • Mago Puro Otimizado</p>
         </div>
@@ -720,7 +720,7 @@
   <div id="reset-modal" class="no-print fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
     <div class="bg-parchment-100 border-2 border-burgundy-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
       <h3 class="font-serif text-lg font-bold text-burgundy-900 mb-2">Resetar Ficha?</h3>
-      <p class="text-xs text-stone-700 mb-4">Isso apagará todas as alterações salvas localmente e restaurará a ficha padrão de Julius Castos.</p>
+      <p class="text-xs text-stone-700 mb-4">Isso apagará todas as alterações salvas localmente e restaurará a ficha padrão de Celestia.</p>
       <div class="flex justify-end gap-2">
         <button onclick="closeModal('reset-modal')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-300 text-stone-800">Cancelar</button>
         <button onclick="confirmReset()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-800 text-white hover:bg-red-700">Confirmar Reset</button>
@@ -733,8 +733,10 @@
 
   <script>
     // =========================================================================
-    // DADOS ESTÁTICOS DO PERSONAGEM (JULIUS CASTOS — D&D 2024)
+    // DADOS ESTÁTICOS DO PERSONAGEM (CELESTIA — D&D 2024)
     // =========================================================================
+    const PROFICIENCY_BONUS = 2;
+
     const ABILITIES = [
       { key: 'FOR', name: 'Força', score: 8, mod: -1, saveProf: false },
       { key: 'DES', name: 'Destreza', score: 14, mod: 2, saveProf: false },
@@ -744,55 +746,58 @@
       { key: 'CAR', name: 'Carisma', score: 8, mod: -1, saveProf: false }
     ];
 
+    const ABILITY_MODS = ABILITIES.reduce((acc, ab) => {
+      acc[ab.key] = ab.mod;
+      return acc;
+    }, {});
+
+    // prof: 0 = sem proficiência, 1 = proficiente (+2), 2 = especialização (+4)
     const SKILLS = [
-      { name: 'Acrobacia', ab: 'DES', mod: 2, prof: 0 },
-      { name: 'Adestrar Animais', ab: 'SAB', mod: 1, prof: 0 },
-      { name: 'Arcanismo', ab: 'INT', mod: 7, prof: 2, tag: 'Erudito' },
-      { name: 'Atletismo', ab: 'FOR', mod: -1, prof: 0 },
-      { name: 'Atuação', ab: 'CAR', mod: -1, prof: 0 },
-      { name: 'Enganação', ab: 'CAR', mod: -1, prof: 0 },
-      { name: 'Furtividade', ab: 'DES', mod: 2, prof: 0 },
-      { name: 'História', ab: 'INT', mod: 5, prof: 1, tag: 'Sábio' },
-      { name: 'Intimidação', ab: 'CAR', mod: -1, prof: 0 },
-      { name: 'Intuição', ab: 'SAB', mod: 3, prof: 1, tag: 'Mago' },
-      { name: 'Investigação', ab: 'INT', mod: 5, prof: 1, tag: 'Mago' },
-      { name: 'Medicina', ab: 'SAB', mod: 1, prof: 0 },
-      { name: 'Natureza', ab: 'INT', mod: 3, prof: 0 },
-      { name: 'Percepção', ab: 'SAB', mod: 3, prof: 1, tag: 'Humano' },
-      { name: 'Persuasão', ab: 'CAR', mod: -1, prof: 0 },
-      { name: 'Prestidigitação', ab: 'DES', mod: 2, prof: 0 },
-      { name: 'Religião', ab: 'INT', mod: 3, prof: 0 },
-      { name: 'Sobrevivência', ab: 'SAB', mod: 1, prof: 0 }
+      { name: 'Acrobacia', ab: 'DES', prof: 0 },
+      { name: 'Arcanismo', ab: 'INT', prof: 2 },
+      { name: 'Atletismo', ab: 'FOR', prof: 0 },
+      { name: 'Atuação', ab: 'CAR', prof: 0 },
+      { name: 'Enganação', ab: 'CAR', prof: 0 },
+      { name: 'Furtividade', ab: 'DES', prof: 0 },
+      { name: 'História', ab: 'INT', prof: 1 },
+      { name: 'Intimidação', ab: 'CAR', prof: 0 },
+      { name: 'Intuição', ab: 'SAB', prof: 1 },
+      { name: 'Investigação', ab: 'INT', prof: 1 },
+      { name: 'Lidar com Animais', ab: 'SAB', prof: 0 },
+      { name: 'Medicina', ab: 'SAB', prof: 0 },
+      { name: 'Natureza', ab: 'INT', prof: 0 },
+      { name: 'Percepção', ab: 'SAB', prof: 1 },
+      { name: 'Persuasão', ab: 'CAR', prof: 0 },
+      { name: 'Prestidigitação', ab: 'DES', prof: 0 },
+      { name: 'Religião', ab: 'INT', prof: 0 },
+      { name: 'Sobrevivência', ab: 'SAB', prof: 0 }
     ];
 
     const CANTRIPS = [
       {
         name: 'Raio de Fogo',
         meta: 'Ação • 36 m • Evocação',
-        desc: 'Ataque mágico à distância (+5). Causa 1d10 de dano de fogo e incendeia objetos inflamáveis não vestidos ou carregados.',
-        roll: { label: 'Raio de Fogo', dice: '1d10', type: 'Fogo' }
+        desc: 'Ataque mágico à distância (+5). Causa 1d10 de dano de fogo e incendeia objetos inflamáveis não vestidos ou carregados.'
       },
       {
         name: 'Mente Estilhaçada',
         meta: 'Ação • 18 m • Encantamento',
-        desc: 'Alvo faz Salvaguarda de Inteligência (CD 13). Se falhar, sofre 1d6 de dano psíquico e subtrai 1d4 da próxima salvaguarda até o fim do seu próximo turno.',
-        roll: { label: 'Mente Estilhaçada', dice: '1d6', type: 'Psíquico' }
+        desc: 'Salvaguarda de Inteligência (CD 13). Falha: 1d6 de dano psíquico e subtrai 1d4 da próxima salvaguarda do alvo até o fim do seu próximo turno.'
       },
       {
         name: 'Raio de Gelo',
         meta: 'Ação • 18 m • Evocação',
-        desc: 'Ataque mágico à distância (+5). Causa 1d8 de dano de frio e reduz o deslocamento do alvo em 3 metros até o início do seu próximo turno.',
-        roll: { label: 'Raio de Gelo', dice: '1d8', type: 'Frio' }
+        desc: 'Ataque mágico à distância (+5). Causa 1d8 de dano de frio e reduz o deslocamento do alvo em 3 metros até o início do seu próximo turno.'
       },
       {
         name: 'Mãos Mágicas',
         meta: 'Ação • 9 m • Conjuração',
-        desc: 'Cria uma mão espectral flutuante por 1 minuto que pode manipular objetos, abrir portas destrancadas ou carregar até 5 kg.'
+        desc: 'Cria uma mão espectral flutuante para manipular objetos, abrir portas destrancadas ou interagir com itens a distância (até 5 kg).'
       },
       {
         name: 'Ilusão Menor',
         meta: 'Ação • 9 m • Ilusão',
-        desc: 'Cria um som ou uma imagem estática (até 1,5 m cúbico) por 1 minuto. Excelente para criar cobertura visual ou distrações.'
+        desc: 'Cria um som ou a imagem estática de um objeto (até cubo de 1,5 m) por 1 minuto. Excelente para distrações e cobertura falsa.'
       }
     ];
 
@@ -800,66 +805,71 @@
       {
         name: 'Armadura Arcana (Grátis)',
         meta: 'Ação • Toque • 8 horas • Abjuração',
-        desc: 'Define a CA base do alvo para 13 + Mod. Destreza (CA 15 em Julius). Pode ser lançada 1x por Descanso Longo sem gastar espaço (Talento Iniciado em Magia).'
+        desc: 'Define a CA base do alvo para 13 + Mod. Destreza (CA 15 em Celestia). Pode ser lançada 1x por Descanso Longo sem gastar espaço (Talento Iniciado em Magia).'
       },
       {
         name: 'Escudo Arcano',
         meta: 'Reação • Pessoal • 1 rodada • Abjuração',
-        desc: 'Quando atingido por um ataque ou alvo de Mísseis Mágicos: +5 na CA (sobe para 20 com Armadura Arcana) até o início do seu próximo turno e anula Mísseis Mágicos.'
+        desc: 'Quando atingida por um ataque ou alvo de Mísseis Mágicos, ganha +5 na CA (até 20 com Armadura Arcana) e imunidade a Mísseis Mágicos até o início do seu próximo turno.'
       },
       {
         name: 'Sono (D&D 2024)',
-        meta: 'Ação • 18 m • Conc. 1 min • Encantamento',
-        desc: 'Criaturas em uma esfera de 1,5 m de raio fazem Salvaguarda de Sabedoria (CD 13). Se falharem, ficam Incapacitadas; se falharem de novo no fim do turno, caem Inconscientes.'
+        meta: 'Ação • 18 m • Concentração (1 min) • Encantamento',
+        desc: 'Esfera de 1,5 m de raio. Criaturas fazem salvaguarda de Sabedoria (CD 13): falha deixa Incapacitada e, se falhar novamente no fim do turno, fica Inconsciente.'
       },
       {
         name: 'Área Escorregadia',
-        meta: 'Ação • 18 m • 1 min (Sem Conc.) • Conjuração',
-        desc: 'Quadrado de 3 m vira terreno difícil. Criaturas na área fazem Salvaguarda de Destreza (CD 13) ou caem Caídas (dando Vantagem em ataques corpo a corpo contra elas).'
+        meta: 'Ação • 18 m • 1 minuto • Conjuração (Sem Conc.)',
+        desc: 'Quadrado de 3 m coberto de graxa (terreno difícil). Criaturas que entrem ou terminem o turno na área fazem salvaguarda de Destreza (CD 13) ou caem Caídas.'
       },
       {
         name: 'Mísseis Mágicos',
         meta: 'Ação • 36 m • Instantânea • Evocação',
-        desc: 'Cria 3 dardos brilhantes que acertam automaticamente. Cada dardo causa 1d4+1 de dano de energia (total 3d4+3). Perfeito para quebrar concentração.',
-        roll: { label: 'Mísseis Mágicos (3 dardos)', dice: '3d4+3', type: 'Energia' }
+        desc: 'Dispara 3 dardos de energia que acertam automaticamente, causando 1d4+1 de dano energético cada (3d4+3 total). Ideal para quebrar concentração.'
       },
       {
         name: 'Orbe Cromática (D&D 2024)',
-        meta: 'Ação • 27 m • Evocação',
-        desc: 'Ataque mágico à distância (+5). Causa 3d8 de dano (Ácido, Frio, Fogo, Elétrico, Veneno ou Trovejante). Se rolar dois números iguais nos d8, o orbe ricocheteia para outro alvo a até 9 m!',
-        roll: { label: 'Orbe Cromática', dice: '3d8', type: 'Elemental' }
+        meta: 'Ação • 27 m • Instantânea • Evocação',
+        desc: 'Ataque mágico (+5) causando 3d8 de dano (ácido, frio, fogo, elétrico, veneno ou trovejante). Se dois d8 rolarem o mesmo número, o orbe ricocheteia para outro alvo a até 9 m.'
       }
     ];
 
     const RITUALS = [
       {
         name: 'Convocar Familiar',
-        meta: 'Ritual (1h 10min) • Conjuração',
-        desc: 'Invoca um espírito auxiliar (recomendado: Coruja). A Coruja tem Sobrevoo (não provoca ataque de oportunidade) e usa a ação Ajudar para dar Vantagem gratuita todo turno.'
+        meta: '1 hora (+10 min Ritual) • Conjuração',
+        desc: 'Invoca um espírito auxiliar (recomendado: Coruja). Possui Sobrevoo (não provoca ataques de oportunidade) e pode usar a ação Ajudar para conceder Vantagem.'
       },
       {
         name: 'Detectar Magia',
-        meta: 'Ritual (10 min) • Conc. 10 min • Adivinhação',
-        desc: 'Sente a presença de magia a até 9 m e pode usar sua ação para ver a aura e descobrir a escola de magia.'
+        meta: 'Ação (+10 min Ritual) • Conc. (10 min) • Adivinhação',
+        desc: 'Percebe a presença de magia a até 9 metros e pode identificar a escola de magia de objetos ou criaturas visíveis.'
       },
       {
         name: 'Identificação',
-        meta: 'Ritual (11 min) • Toque • Adivinhação',
-        desc: 'Revela todas as propriedades, cargas e requisitos de sintonização de um item mágico ou magias ativas em uma criatura.'
+        meta: '1 min (+10 min Ritual) • Toque • Adivinhação',
+        desc: 'Revela propriedades mágicas, cargas e se um item exige sintonização, além de magias ativas afetando uma criatura ou objeto.'
       }
     ];
 
     // =========================================================================
     // ESTADO PERSISTENTE (localStorage)
     // =========================================================================
-    const STORAGE_KEY = 'julius_castos_dnd2024_v1';
+    const STORAGE_KEY = 'celestia_dnd2024_v1';
 
     const DEFAULT_STATE = {
-      mageArmor: false,
-      shield: false,
+      name: 'Celestia',
+      charClass: 'Mago — Nível 2',
+      species: 'Humano',
+      background: 'Sábio',
+      deity: 'Wynna (ou Mystra)',
+      alignment: 'Neutro e Bom',
+      xp: '300 XP',
       hpCurrent: 16,
       hpMax: 16,
       hpTemp: 0,
+      mageArmor: false,
+      shield: false,
       hitDiceUsed: [false, false],
       heroicInspiration: true,
       deathSuccess: [false, false, false],
@@ -868,164 +878,176 @@
       freeMageArmorUsed: false,
       arcaneRecoveryUsed: false,
       coins: { cp: 0, sp: 0, ep: 0, gp: 40, pp: 0 },
-      fields: {}
+      equipment: '• Grimório & Foco Arcano (Cajado/Varinha)\n• Besta Leve + 20 Virotes\n• 2 Adagas\n• Mochila de Estudioso, Suprimentos de Calígrafo/Alquimista, Roupas de Viajante',
+      notes: '• Familiar atual: Coruja (invocada por ritual).\n• Objetivo: Alcançar Nível 3 para liberar Adivinhador (Portento) e Teia.\n• Notas da sessão:'
     };
 
-    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let state = cloneState(DEFAULT_STATE);
     let rollHistory = [];
+    let toastTimer = null;
+
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function formatMod(value) {
+      return value >= 0 ? `+${value}` : `${value}`;
+    }
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          state = { ...DEFAULT_STATE, ...parsed };
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(cloneState(DEFAULT_STATE), parsed);
+          state.coins = Object.assign(cloneState(DEFAULT_STATE.coins), parsed.coins || {});
         }
-      } catch (e) {
-        console.error('Erro ao carregar localStorage:', e);
+      } catch (err) {
+        console.error('Erro ao carregar dados salvos:', err);
+        state = cloneState(DEFAULT_STATE);
       }
+    }
 
-      // Aplica campos de texto/número salvos
-      const ids = ['char-name', 'char-class', 'char-species', 'char-background', 'char-deity', 'char-alignment', 'char-xp', 'equipment-list', 'campaign-notes'];
-      ids.forEach(id => {
-        if (state.fields && state.fields[id] !== undefined) {
-          const el = document.getElementById(id);
-          if (el) el.value = state.fields[id];
-        }
-      });
+    function saveState() {
+      try {
+        state.name = document.getElementById('char-name').value;
+        state.charClass = document.getElementById('char-class').value;
+        state.species = document.getElementById('char-species').value;
+        state.background = document.getElementById('char-background').value;
+        state.deity = document.getElementById('char-deity').value;
+        state.alignment = document.getElementById('char-alignment').value;
+        state.xp = document.getElementById('char-xp').value;
+
+        state.hpCurrent = Math.max(0, parseInt(document.getElementById('hp-current').value, 10) || 0);
+        state.hpMax = Math.max(1, parseInt(document.getElementById('hp-max').value, 10) || 16);
+        state.hpTemp = Math.max(0, parseInt(document.getElementById('hp-temp').value, 10) || 0);
+
+        state.coins.cp = Math.max(0, parseInt(document.getElementById('coin-cp').value, 10) || 0);
+        state.coins.sp = Math.max(0, parseInt(document.getElementById('coin-sp').value, 10) || 0);
+        state.coins.ep = Math.max(0, parseInt(document.getElementById('coin-ep').value, 10) || 0);
+        state.coins.gp = Math.max(0, parseInt(document.getElementById('coin-gp').value, 10) || 0);
+        state.coins.pp = Math.max(0, parseInt(document.getElementById('coin-pp').value, 10) || 0);
+
+        state.equipment = document.getElementById('equipment-list').value;
+        state.notes = document.getElementById('campaign-notes').value;
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Erro ao salvar dados:', err);
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DA FICHA
+    // =========================================================================
+    function renderStaticLists() {
+      // Atributos
+      const abilitiesEl = document.getElementById('abilities-grid');
+      abilitiesEl.innerHTML = ABILITIES.map((ab) => `
+        <div onclick="rollD20('Teste de ${ab.name}', ${ab.mod})"
+          class="rollable bg-parchment-100 border border-gold-500 rounded-xl p-2 text-center">
+          <span class="block text-[10px] font-bold uppercase text-burgundy-800">${ab.key}</span>
+          <span class="block font-serif text-xl font-extrabold text-burgundy-900 leading-tight">${formatMod(ab.mod)}</span>
+          <span class="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-semibold bg-parchment-50 border border-gold-500/50 rounded-full text-stone-700">${ab.score}</span>
+        </div>
+      `).join('');
+
+      // Salvaguardas
+      const savesEl = document.getElementById('saves-list');
+      savesEl.innerHTML = ABILITIES.map((ab) => {
+        const total = ab.mod + (ab.saveProf ? PROFICIENCY_BONUS : 0);
+        return `
+          <div onclick="rollD20('Salvaguarda de ${ab.name}', ${total})"
+            class="rollable flex items-center justify-between px-2 py-1.5 rounded-lg bg-parchment-50 border border-gold-500/30">
+            <div class="flex items-center gap-1.5">
+              <span class="prof-dot ${ab.saveProf ? 'proficient' : ''}"></span>
+              <span class="font-medium text-stone-800">${ab.name}</span>
+            </div>
+            <span class="font-bold text-burgundy-900">${formatMod(total)}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Perícias
+      const skillsEl = document.getElementById('skills-list');
+      skillsEl.innerHTML = SKILLS.map((sk) => {
+        const base = ABILITY_MODS[sk.ab];
+        const total = base + (sk.prof * PROFICIENCY_BONUS);
+        const dotClass = sk.prof === 2 ? 'expertise' : (sk.prof === 1 ? 'proficient' : '');
+        return `
+          <div onclick="rollD20('Perícia: ${sk.name}', ${total})"
+            class="rollable flex items-center justify-between px-2 py-1 rounded-md hover:bg-parchment-200/70">
+            <div class="flex items-center gap-2">
+              <span class="prof-dot ${dotClass}"></span>
+              <span class="font-medium text-stone-800">${sk.name}</span>
+              <span class="text-[10px] text-stone-500">(${sk.ab})</span>
+            </div>
+            <span class="font-bold ${sk.prof > 0 ? 'text-burgundy-900' : 'text-stone-700'}">${formatMod(total)}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Magias
+      renderSpellCards('cantrips-list', CANTRIPS);
+      renderSpellCards('level1-spells-list', LEVEL1_SPELLS);
+      renderSpellCards('rituals-list', RITUALS);
+    }
+
+    function renderSpellCards(containerId, spells) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = spells.map((sp, idx) => `
+        <div class="bg-parchment-100/80 border border-gold-500/50 rounded-xl p-3 flex flex-col justify-between">
+          <div>
+            <button type="button" onclick="toggleSpellDetails('${containerId}-${idx}')"
+              class="w-full text-left flex items-center justify-between gap-2">
+              <span class="font-serif font-bold text-sm text-burgundy-900">${sp.name}</span>
+              <span class="text-[10px] text-gold-600 font-semibold no-print">▼</span>
+            </button>
+            <span class="block text-[10px] uppercase tracking-wide text-stone-500 mt-0.5">${sp.meta}</span>
+          </div>
+          <p id="${containerId}-${idx}" class="spell-details text-xs text-stone-700 mt-2 pt-2 border-t border-gold-500/30">${sp.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function toggleSpellDetails(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('char-name').value = state.name;
+      document.getElementById('char-class').value = state.charClass;
+      document.getElementById('char-species').value = state.species;
+      document.getElementById('char-background').value = state.background;
+      document.getElementById('char-deity').value = state.deity;
+      document.getElementById('char-alignment').value = state.alignment;
+      document.getElementById('char-xp').value = state.xp;
 
       document.getElementById('hp-current').value = state.hpCurrent;
       document.getElementById('hp-max').value = state.hpMax;
       document.getElementById('hp-temp').value = state.hpTemp;
+
       document.getElementById('coin-cp').value = state.coins.cp;
       document.getElementById('coin-sp').value = state.coins.sp;
       document.getElementById('coin-ep').value = state.coins.ep;
       document.getElementById('coin-gp').value = state.coins.gp;
       document.getElementById('coin-pp').value = state.coins.pp;
-    }
 
-    function saveState() {
-      state.hpCurrent = parseInt(document.getElementById('hp-current').value) || 0;
-      state.hpMax = parseInt(document.getElementById('hp-max').value) || 16;
-      state.hpTemp = parseInt(document.getElementById('hp-temp').value) || 0;
-      state.coins = {
-        cp: parseInt(document.getElementById('coin-cp').value) || 0,
-        sp: parseInt(document.getElementById('coin-sp').value) || 0,
-        ep: parseInt(document.getElementById('coin-ep').value) || 0,
-        gp: parseInt(document.getElementById('coin-gp').value) || 0,
-        pp: parseInt(document.getElementById('coin-pp').value) || 0
-      };
+      document.getElementById('equipment-list').value = state.equipment;
+      document.getElementById('campaign-notes').value = state.notes;
 
-      const ids = ['char-name', 'char-class', 'char-species', 'char-background', 'char-deity', 'char-alignment', 'char-xp', 'equipment-list', 'campaign-notes'];
-      state.fields = {};
-      ids.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) state.fields[id] = el.value;
-      });
-
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Erro ao salvar localStorage:', e);
-      }
-    }
-
-    // =========================================================================
-    // RENDERIZAÇÃO DE COMPONENTES
-    // =========================================================================
-    function formatMod(m) {
-      return m >= 0 ? `+${m}` : `${m}`;
-    }
-
-    function renderAbilitiesAndSaves() {
-      const abGrid = document.getElementById('abilities-grid');
-      const savesList = document.getElementById('saves-list');
-
-      abGrid.innerHTML = ABILITIES.map(a => `
-        <div onclick="rollD20('Teste de ${a.name}', ${a.mod})"
-          class="rollable bg-parchment-100 border border-gold-500 rounded-xl p-2 text-center flex flex-col items-center justify-between">
-          <span class="text-[10px] font-bold uppercase text-burgundy-800">${a.key}</span>
-          <span class="font-serif text-xl font-extrabold text-burgundy-900 my-0.5">${formatMod(a.mod)}</span>
-          <span class="text-[11px] font-semibold bg-parchment-50 border border-gold-500/60 rounded-full px-2 text-stone-700">${a.score}</span>
-        </div>
-      `).join('');
-
-      savesList.innerHTML = ABILITIES.map(a => {
-        const saveMod = a.mod + (a.saveProf ? 2 : 0);
-        return `
-          <div onclick="rollD20('Salvaguarda de ${a.name}', ${saveMod})"
-            class="rollable flex items-center justify-between px-2 py-1.5 rounded-lg border border-gold-500/30 bg-parchment-50">
-            <span class="flex items-center gap-1.5">
-              <span class="prof-dot ${a.saveProf ? 'proficient' : ''}"></span>
-              <span class="font-medium text-stone-800">${a.name}</span>
-            </span>
-            <span class="font-bold text-burgundy-900">${formatMod(saveMod)}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderSkills() {
-      const container = document.getElementById('skills-list');
-      container.innerHTML = SKILLS.map(s => {
-        const dotClass = s.prof === 2 ? 'expertise' : (s.prof === 1 ? 'proficient' : '');
-        const tagHtml = s.tag ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-parchment-200 text-burgundy-800 ml-1">${s.tag}</span>` : '';
-        return `
-          <div onclick="rollD20('${s.name} (${s.ab})', ${s.mod})"
-            class="rollable flex items-center justify-between px-2 py-1 rounded hover:bg-amber-100/60">
-            <span class="flex items-center gap-2">
-              <span class="prof-dot ${dotClass}"></span>
-              <span class="text-stone-800 ${s.prof > 0 ? 'font-semibold' : ''}">${s.name}</span>
-              <span class="text-[10px] text-stone-500">(${s.ab})</span>
-              ${tagHtml}
-            </span>
-            <span class="font-bold ${s.prof === 2 ? 'text-amber-700' : 'text-burgundy-900'}">${formatMod(s.mod)}</span>
-          </div>
-        `;
-      }).join('');
+      updateACUI();
+      updateHPBar();
+      renderInteractiveTrackers();
     }
 
     function renderInteractiveTrackers() {
-      // CA Dinâmica
-      const baseAC = state.mageArmor ? 15 : 12;
-      const totalAC = baseAC + (state.shield ? 5 : 0);
-      document.getElementById('ac-value').textContent = totalAC;
-
-      let noteParts = [state.mageArmor ? 'Arm. Arcana (15)' : 'Base (12)'];
-      if (state.shield) noteParts.push('+5 Escudo');
-      document.getElementById('ac-note').textContent = noteParts.join(' ');
-
-      const maBtn = document.getElementById('toggle-mage-armor');
-      const maBadge = document.getElementById('badge-mage-armor');
-      if (state.mageArmor) {
-        maBtn.classList.add('bg-amber-100', 'border-burgundy-800', 'text-burgundy-900');
-        maBadge.textContent = 'ON';
-        maBadge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-burgundy-800 text-parchment-50';
-      } else {
-        maBtn.classList.remove('bg-amber-100', 'border-burgundy-800', 'text-burgundy-900');
-        maBadge.textContent = 'OFF';
-        maBadge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-stone-200 text-stone-600';
-      }
-
-      const shBtn = document.getElementById('toggle-shield');
-      const shBadge = document.getElementById('badge-shield');
-      if (state.shield) {
-        shBtn.classList.add('bg-sky-100', 'border-sky-700', 'text-sky-900');
-        shBadge.textContent = 'ON';
-        shBadge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-sky-700 text-white';
-      } else {
-        shBtn.classList.remove('bg-sky-100', 'border-sky-700', 'text-sky-900');
-        shBadge.textContent = 'OFF';
-        shBadge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-stone-200 text-stone-600';
-      }
-
-      // Barra de PV
-      updateHPBar();
-
       // Dados de Vida
-      const hdCont = document.getElementById('hit-dice-container');
-      hdCont.innerHTML = state.hitDiceUsed.map((used, i) => `
-        <button type="button" onclick="toggleArrayFlag('hitDiceUsed', ${i})" class="slot-box ${used ? 'used' : ''}" title="${used ? 'Gasto' : 'Disponível'}">
+      const hdEl = document.getElementById('hit-dice-container');
+      hdEl.innerHTML = state.hitDiceUsed.map((used, i) => `
+        <button type="button" onclick="toggleArraySlot('hitDiceUsed', ${i})"
+          class="slot-box ${used ? 'used' : ''}" title="Dado de Vida ${i + 1}">
           ${used ? '✕' : 'd6'}
         </button>
       `).join('');
@@ -1034,108 +1056,61 @@
       const inspBtn = document.getElementById('heroic-insp-btn');
       if (state.heroicInspiration) {
         inspBtn.textContent = '★ Disponível';
-        inspBtn.className = 'px-3 py-1 rounded-full text-xs font-bold border bg-gold-400/30 border-gold-600 text-burgundy-900';
+        inspBtn.className = 'px-3 py-1 rounded-full text-xs font-bold border transition bg-amber-100 border-gold-500 text-burgundy-900';
       } else {
         inspBtn.textContent = '☆ Usada';
-        inspBtn.className = 'px-3 py-1 rounded-full text-xs font-bold border bg-stone-100 border-stone-300 text-stone-500';
+        inspBtn.className = 'px-3 py-1 rounded-full text-xs font-bold border transition bg-stone-200 border-stone-400 text-stone-600';
       }
 
       // Salvaguardas contra Morte
-      document.getElementById('death-success').innerHTML = state.deathSuccess.map((v, i) => `
-        <button type="button" onclick="toggleArrayFlag('deathSuccess', ${i})"
-          class="w-3.5 h-3.5 rounded-full border border-emerald-700 ${v ? 'bg-emerald-600' : 'bg-white'}"></button>
-      `).join('');
-      document.getElementById('death-fail').innerHTML = state.deathFail.map((v, i) => `
-        <button type="button" onclick="toggleArrayFlag('deathFail', ${i})"
-          class="w-3.5 h-3.5 rounded-full border border-red-700 ${v ? 'bg-red-600' : 'bg-white'}"></button>
+      const dsEl = document.getElementById('death-success');
+      dsEl.innerHTML = state.deathSuccess.map((val, i) => `
+        <button type="button" onclick="toggleArraySlot('deathSuccess', ${i})"
+          class="w-4 h-4 rounded-full border border-emerald-800 ${val ? 'bg-emerald-600' : 'bg-white'}"></button>
       `).join('');
 
-      // Espaços de Magia (1º Círculo)
-      document.getElementById('spell-slots-1').innerHTML = state.spellSlots1.map((used, i) => `
-        <button type="button" onclick="toggleArrayFlag('spellSlots1', ${i})" class="slot-box ${used ? 'used' : ''}" title="${used ? 'Gasto' : 'Disponível'}">
+      const dfEl = document.getElementById('death-fail');
+      dfEl.innerHTML = state.deathFail.map((val, i) => `
+        <button type="button" onclick="toggleArraySlot('deathFail', ${i})"
+          class="w-4 h-4 rounded-full border border-red-800 ${val ? 'bg-red-700' : 'bg-white'}"></button>
+      `).join('');
+
+      // Espaços de Magia de 1º Círculo
+      const slotsEl = document.getElementById('spell-slots-1');
+      slotsEl.innerHTML = state.spellSlots1.map((used, i) => `
+        <button type="button" onclick="toggleArraySlot('spellSlots1', ${i})"
+          class="slot-box ${used ? 'used' : ''}" title="Espaço de 1º Círculo ${i + 1}">
           ${used ? '✦' : ''}
         </button>
       `).join('');
 
       // Armadura Arcana Grátis
       document.getElementById('free-mage-armor-slot').innerHTML = `
-        <button type="button" onclick="toggleBoolFlag('freeMageArmorUsed')" class="slot-box ${state.freeMageArmorUsed ? 'used' : ''}" title="${state.freeMageArmorUsed ? 'Usada' : 'Disponível'}">
+        <button type="button" onclick="toggleBooleanSlot('freeMageArmorUsed')"
+          class="slot-box ${state.freeMageArmorUsed ? 'used' : ''}" title="Armadura Arcana Grátis">
           ${state.freeMageArmorUsed ? '✦' : ''}
         </button>
       `;
 
       // Recuperação Arcana
       document.getElementById('arcane-recovery-slot').innerHTML = `
-        <button type="button" onclick="toggleBoolFlag('arcaneRecoveryUsed')" class="slot-box ${state.arcaneRecoveryUsed ? 'used' : ''}" title="${state.arcaneRecoveryUsed ? 'Usada' : 'Disponível'}">
+        <button type="button" onclick="toggleBooleanSlot('arcaneRecoveryUsed')"
+          class="slot-box ${state.arcaneRecoveryUsed ? 'used' : ''}" title="Recuperação Arcana">
           ${state.arcaneRecoveryUsed ? '✦' : ''}
         </button>
       `;
     }
 
-    function renderSpellCards() {
-      const makeCard = (sp, idx, prefix) => `
-        <div class="bg-parchment-50 border border-gold-500/50 rounded-xl p-3 flex flex-col justify-between">
-          <div>
-            <div class="flex items-start justify-between gap-2 cursor-pointer" onclick="toggleSpellDesc('${prefix}-${idx}')">
-              <div>
-                <h4 class="font-bold text-xs sm:text-sm text-burgundy-900">${sp.name}</h4>
-                <span class="block text-[10px] text-stone-500">${sp.meta}</span>
-              </div>
-              <span class="text-xs text-burgundy-700 font-bold no-print">▾</span>
-            </div>
-            <p id="${prefix}-${idx}" class="spell-details text-xs text-stone-700 mt-2 pt-2 border-t border-gold-500/20">
-              ${sp.desc}
-            </p>
-          </div>
-          ${sp.roll ? `
-            <div class="mt-2.5 pt-1 no-print">
-              <button onclick="rollDamage('${sp.roll.label}', '${sp.roll.dice}', '${sp.roll.type}')"
-                class="rollable text-[11px] font-bold px-2.5 py-1 rounded-lg bg-burgundy-800 text-parchment-50">
-                🎲 Rolar ${sp.roll.dice} (${sp.roll.type})
-              </button>
-            </div>
-          ` : ''}
-        </div>
-      `;
-
-      document.getElementById('cantrips-list').innerHTML = CANTRIPS.map((s, i) => makeCard(s, i, 'cantrip')).join('');
-      document.getElementById('level1-spells-list').innerHTML = LEVEL1_SPELLS.map((s, i) => makeCard(s, i, 'lvl1')).join('');
-      document.getElementById('rituals-list').innerHTML = RITUALS.map((s, i) => makeCard(s, i, 'ritual')).join('');
-    }
-
-    function toggleSpellDesc(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.toggle('hidden');
-    }
-
-    // =========================================================================
-    // AÇÕES INTERATIVAS (CA, PV, FLAGS, ABAS)
-    // =========================================================================
-    function toggleAC(type) {
-      state[type] = !state[type];
+    function toggleArraySlot(key, index) {
+      state[key][index] = !state[key][index];
       saveState();
       renderInteractiveTrackers();
     }
 
-    function adjustHP(delta) {
-      const curEl = document.getElementById('hp-current');
-      const maxEl = document.getElementById('hp-max');
-      const max = parseInt(maxEl.value) || 16;
-      let next = (parseInt(curEl.value) || 0) + delta;
-      if (next < 0) next = 0;
-      if (next > max) next = max;
-      curEl.value = next;
+    function toggleBooleanSlot(key) {
+      state[key] = !state[key];
       saveState();
-      updateHPBar();
-    }
-
-    function updateHPBar() {
-      const cur = parseInt(document.getElementById('hp-current').value) || 0;
-      const max = Math.max(1, parseInt(document.getElementById('hp-max').value) || 16);
-      const pct = Math.min(100, Math.max(0, Math.round((cur / max) * 100)));
-      const bar = document.getElementById('hp-bar');
-      bar.style.width = pct + '%';
-      bar.className = 'h-full transition-all duration-300 ' + (pct > 50 ? 'bg-emerald-600' : pct > 25 ? 'bg-amber-500' : 'bg-red-600');
+      renderInteractiveTrackers();
     }
 
     function toggleInspiration() {
@@ -1144,73 +1119,134 @@
       renderInteractiveTrackers();
     }
 
-    function toggleArrayFlag(key, idx) {
-      state[key][idx] = !state[key][idx];
+    // =========================================================================
+    // CONTROLE DE CA & PONTOS DE VIDA
+    // =========================================================================
+    function toggleAC(type) {
+      state[type] = !state[type];
       saveState();
-      renderInteractiveTrackers();
+      updateACUI();
     }
 
-    function toggleBoolFlag(key) {
-      state[key] = !state[key];
-      saveState();
-      renderInteractiveTrackers();
+    function updateACUI() {
+      const base = state.mageArmor ? 15 : 12;
+      const total = base + (state.shield ? 5 : 0);
+      document.getElementById('ac-value').textContent = total;
+
+      let note = state.mageArmor ? 'Armadura Arcana (13 + 2)' : 'Base (10 + 2 DES)';
+      if (state.shield) note += ' + 5 Escudo';
+      document.getElementById('ac-note').textContent = note;
+
+      const maBtn = document.getElementById('toggle-mage-armor');
+      const maBadge = document.getElementById('badge-mage-armor');
+      if (state.mageArmor) {
+        maBtn.className = 'flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-semibold transition bg-burgundy-800 border-gold-500 text-parchment-50';
+        maBadge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-gold-500 text-burgundy-900 font-bold';
+        maBadge.textContent = 'ON';
+      } else {
+        maBtn.className = 'flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-semibold transition bg-parchment-50 border-gold-500/60 text-stone-700';
+        maBadge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-stone-200 text-stone-600';
+        maBadge.textContent = 'OFF';
+      }
+
+      const shBtn = document.getElementById('toggle-shield');
+      const shBadge = document.getElementById('badge-shield');
+      if (state.shield) {
+        shBtn.className = 'flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-semibold transition bg-burgundy-800 border-gold-500 text-parchment-50';
+        shBadge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-gold-500 text-burgundy-900 font-bold';
+        shBadge.textContent = 'ON';
+      } else {
+        shBtn.className = 'flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-semibold transition bg-parchment-50 border-gold-500/60 text-stone-700';
+        shBadge.className = 'px-1.5 py-0.5 rounded text-[10px] bg-stone-200 text-stone-600';
+        shBadge.textContent = 'OFF';
+      }
     }
 
+    function adjustHP(delta) {
+      let current = parseInt(document.getElementById('hp-current').value, 10) || 0;
+      const max = parseInt(document.getElementById('hp-max').value, 10) || 16;
+      let temp = parseInt(document.getElementById('hp-temp').value, 10) || 0;
+
+      if (delta < 0 && temp > 0) {
+        const dmg = Math.abs(delta);
+        if (temp >= dmg) {
+          temp -= dmg;
+          delta = 0;
+        } else {
+          delta += temp;
+          temp = 0;
+        }
+        document.getElementById('hp-temp').value = temp;
+      }
+
+      current = Math.max(0, Math.min(max, current + delta));
+      document.getElementById('hp-current').value = current;
+      saveState();
+      updateHPBar();
+    }
+
+    function updateHPBar() {
+      const current = parseInt(document.getElementById('hp-current').value, 10) || 0;
+      const max = Math.max(1, parseInt(document.getElementById('hp-max').value, 10) || 16);
+      const pct = Math.max(0, Math.min(100, Math.round((current / max) * 100)));
+      const bar = document.getElementById('hp-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full transition-all duration-300 ${pct > 50 ? 'bg-emerald-600' : (pct > 25 ? 'bg-amber-500' : 'bg-red-600')}`;
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO POR ABAS & IMPRESSÃO
+    // =========================================================================
     function switchTab(tab) {
       const sections = ['main', 'spells', 'notes'];
-      sections.forEach(s => {
-        const el = document.getElementById(`section-${s}`);
-        if (tab === 'all' || tab === s) {
+      sections.forEach((sec) => {
+        const el = document.getElementById(`section-${sec}`);
+        if (tab === 'all' || tab === sec) {
           el.classList.remove('hidden');
         } else {
           el.classList.add('hidden');
         }
       });
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-gold-500', 'text-burgundy-900');
-        btn.classList.add('bg-burgundy-800', 'text-parchment-100');
+      ['main', 'spells', 'notes', 'all'].forEach((btnKey) => {
+        const btn = document.getElementById(`tab-btn-${btnKey}`);
+        if (btnKey === tab) {
+          btn.className = 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gold-500 text-burgundy-900 transition';
+        } else {
+          btn.className = 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-burgundy-800 hover:bg-burgundy-700 text-parchment-100 transition';
+        }
       });
-      const activeBtn = document.getElementById(`tab-btn-${tab}`);
-      if (activeBtn) {
-        activeBtn.classList.remove('bg-burgundy-800', 'text-parchment-100');
-        activeBtn.classList.add('bg-gold-500', 'text-burgundy-900');
-      }
     }
 
     function prepareAndPrint() {
       switchTab('all');
-      setTimeout(() => window.print(), 150);
+      setTimeout(() => window.print(), 100);
     }
 
     // =========================================================================
     // ROLADOR DE DADOS INTEGRADO
     // =========================================================================
-    function rollD20(label, mod) {
+    function rollD20(label, modifier) {
       const d20 = Math.floor(Math.random() * 20) + 1;
-      const total = d20 + mod;
-      let status = '';
-      let color = 'text-gold-400';
+      const total = d20 + modifier;
+      let tag = '';
+      if (d20 === 20) tag = '🔥 CRÍTICO!';
+      else if (d20 === 1) tag = '💀 FALHA CRÍTICA';
 
-      if (d20 === 20) {
-        status = 'CRÍTICO NATURAL!';
-        color = 'text-emerald-400';
-      } else if (d20 === 1) {
-        status = 'FALHA CRÍTICA!';
-        color = 'text-red-400';
-      }
-
-      const detail = `1d20 (${d20}) ${mod >= 0 ? '+' : '-'} ${Math.abs(mod)}`;
-      showDiceResult(label, total, detail, status, color);
+      pushRollResult({
+        label,
+        total,
+        detail: `d20 (${d20}) ${modifier >= 0 ? '+' : '-'} ${Math.abs(modifier)}`,
+        tag
+      });
     }
 
-    function rollDamage(label, formula, dmgType) {
-      // Suporta formatos como "1d10", "1d8+2", "3d4+3", "3d8"
+    function rollDamage(label, formula, damageType) {
       const match = formula.match(/^(\d+)d(\d+)([+-]\d+)?$/i);
       if (!match) return;
-      const count = parseInt(match[1]);
-      const sides = parseInt(match[2]);
-      const bonus = match[3] ? parseInt(match[3]) : 0;
+      const count = parseInt(match[1], 10);
+      const sides = parseInt(match[2], 10);
+      const bonus = match[3] ? parseInt(match[3], 10) : 0;
 
       const rolls = [];
       let sum = 0;
@@ -1221,39 +1257,33 @@
       }
       const total = sum + bonus;
       const bonusStr = bonus !== 0 ? ` ${bonus > 0 ? '+' : '-'} ${Math.abs(bonus)}` : '';
-      const detail = `${count}d${sides} [${rolls.join(', ')}]${bonusStr} • ${dmgType}`;
 
-      // Verifica ricochete da Orbe Cromática
-      let status = '';
-      if (label.includes('Orbe Cromática') && new Set(rolls).size < rolls.length) {
-        status = '⚡ RICOCHETEIA PARA OUTRO ALVO!';
-      }
-
-      showDiceResult(label, total, detail, status, 'text-amber-300');
+      pushRollResult({
+        label: `${label} (${damageType})`,
+        total,
+        detail: `${formula}: [${rolls.join(', ')}]${bonusStr}`,
+        tag: ''
+      });
     }
 
-    function showDiceResult(label, total, detail, status, colorClass) {
-      const tray = document.getElementById('dice-tray');
-      const latest = document.getElementById('dice-latest');
-      tray.classList.remove('hidden');
-
-      latest.innerHTML = `
-        <div class="text-xs text-parchment-200 font-medium">${label}</div>
-        <div class="font-serif text-4xl font-extrabold ${colorClass} my-1">${total}</div>
-        <div class="text-[11px] text-parchment-200/80">${detail}</div>
-        ${status ? `<div class="mt-1 text-xs font-extrabold tracking-wide ${colorClass}">${status}</div>` : ''}
-      `;
-
-      rollHistory.unshift({ label, total, detail, status });
+    function pushRollResult(entry) {
+      rollHistory.unshift(entry);
       if (rollHistory.length > 12) rollHistory.pop();
 
-      document.getElementById('dice-history').innerHTML = rollHistory.map(item => `
-        <div class="flex items-center justify-between border-b border-gold-500/15 pb-1">
-          <div class="truncate pr-2">
-            <span class="font-semibold text-parchment-100">${item.label}</span>
-            <span class="block text-[10px] text-parchment-200/60">${item.detail}</span>
-          </div>
-          <span class="font-serif font-bold text-sm text-gold-400">${item.total}</span>
+      const tray = document.getElementById('dice-tray');
+      tray.classList.remove('hidden');
+
+      document.getElementById('dice-latest').innerHTML = `
+        <span class="block text-xs text-parchment-200 font-medium">${entry.label}</span>
+        <span class="block font-serif text-4xl font-extrabold text-gold-400 my-1">${entry.total}</span>
+        <span class="block text-[11px] text-parchment-200">${entry.detail}</span>
+        ${entry.tag ? `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-gold-500 text-burgundy-900 text-[10px] font-bold">${entry.tag}</span>` : ''}
+      `;
+
+      document.getElementById('dice-history').innerHTML = rollHistory.slice(1).map((item) => `
+        <div class="flex items-center justify-between border-b border-gold-500/20 pb-1">
+          <span class="truncate pr-2 text-parchment-200">${item.label}</span>
+          <span class="font-bold text-gold-400 shrink-0">${item.total}</span>
         </div>
       `).join('');
     }
@@ -1261,21 +1291,30 @@
     function clearHistory() {
       rollHistory = [];
       document.getElementById('dice-history').innerHTML = '';
+      document.getElementById('dice-latest').innerHTML = '<span class="text-xs text-parchment-200">Histórico limpo.</span>';
     }
 
     // =========================================================================
-    // DESCANSOS E MODAIS
+    // DESCANSOS, MODAIS & TOAST
     // =========================================================================
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
     function openShortRestModal() {
-      updateShortRestInfo();
+      updateShortRestModalInfo();
       document.getElementById('sr-feedback').textContent = '';
       const modal = document.getElementById('short-rest-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
-    function updateShortRestInfo() {
-      const availHD = state.hitDiceUsed.filter(u => !u).length;
+    function updateShortRestModalInfo() {
+      const availHD = state.hitDiceUsed.filter((u) => !u).length;
       document.getElementById('sr-hd-info').textContent = `Disponíveis: ${availHD} de 2`;
       document.getElementById('sr-ar-info').textContent = state.arcaneRecoveryUsed
         ? 'Já utilizada hoje'
@@ -1283,58 +1322,55 @@
     }
 
     function spendHitDieInShortRest() {
-      const idx = state.hitDiceUsed.indexOf(false);
+      const idx = state.hitDiceUsed.findIndex((u) => !u);
+      const fb = document.getElementById('sr-feedback');
       if (idx === -1) {
-        document.getElementById('sr-feedback').textContent = 'Você não possui mais Dados de Vida disponíveis.';
+        fb.textContent = 'Você não tem mais Dados de Vida disponíveis.';
         return;
       }
       state.hitDiceUsed[idx] = true;
       const roll = Math.floor(Math.random() * 6) + 1;
-      const heal = roll + 3; // +3 CON
+      const heal = roll + ABILITY_MODS.CON;
       adjustHP(heal);
       renderInteractiveTrackers();
-      updateShortRestInfo();
-      document.getElementById('sr-feedback').textContent = `Rolou 1d6 (${roll}) + 3 CON = recuperou ${heal} PV!`;
+      updateShortRestModalInfo();
+      fb.textContent = `Dado de Vida rolado: d6 (${roll}) + 3 CON = +${heal} PV recuperados!`;
     }
 
     function useArcaneRecoveryInShortRest() {
+      const fb = document.getElementById('sr-feedback');
       if (state.arcaneRecoveryUsed) {
-        document.getElementById('sr-feedback').textContent = 'Recuperação Arcana já foi usada hoje.';
+        fb.textContent = 'Recuperação Arcana já foi usada hoje.';
         return;
       }
-      const usedSlotIdx = state.spellSlots1.indexOf(true);
+      const usedSlotIdx = state.spellSlots1.findIndex((u) => u);
       if (usedSlotIdx === -1) {
-        document.getElementById('sr-feedback').textContent = 'Todos os seus espaços de 1º círculo já estão cheios!';
+        fb.textContent = 'Todos os seus espaços de 1º círculo já estão cheios.';
         return;
       }
       state.spellSlots1[usedSlotIdx] = false;
       state.arcaneRecoveryUsed = true;
       saveState();
       renderInteractiveTrackers();
-      updateShortRestInfo();
-      document.getElementById('sr-feedback').textContent = '1 espaço de magia de 1º círculo recuperado!';
+      updateShortRestModalInfo();
+      fb.textContent = 'Recuperação Arcana usada! 1 espaço de 1º círculo foi restaurado.';
     }
 
     function performLongRest() {
-      const maxHP = parseInt(document.getElementById('hp-max').value) || 16;
-      document.getElementById('hp-current').value = maxHP;
-      document.getElementById('hp-temp').value = 0;
-
+      state.hpCurrent = state.hpMax;
+      state.hpTemp = 0;
+      state.shield = false;
+      state.hitDiceUsed = [false, false];
+      state.heroicInspiration = true;
+      state.deathSuccess = [false, false, false];
+      state.deathFail = [false, false, false];
       state.spellSlots1 = [false, false, false];
       state.freeMageArmorUsed = false;
       state.arcaneRecoveryUsed = false;
-      state.heroicInspiration = true; // Humano: Engenhoso
-      state.deathSuccess = [false, false, false];
-      state.deathFail = [false, false, false];
-      state.shield = false;
 
-      // Recupera metade dos Dados de Vida (mínimo 1)
-      const usedIdx = state.hitDiceUsed.indexOf(true);
-      if (usedIdx !== -1) state.hitDiceUsed[usedIdx] = false;
-
+      syncInputsFromState();
       saveState();
-      renderInteractiveTrackers();
-      showToast('🌙 Descanso Longo concluído! PV, espaços, Inspiração Heroica e recursos restaurados.');
+      showToast('🌙 Descanso Longo concluído! PV, espaços, Dados de Vida e Inspiração Heroica restaurados.');
     }
 
     function openResetModal() {
@@ -1350,27 +1386,25 @@
     }
 
     function confirmReset() {
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3500);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        console.error('Erro ao limpar localStorage:', err);
+      }
+      state = cloneState(DEFAULT_STATE);
+      syncInputsFromState();
+      closeModal('reset-modal');
+      showToast('↺ Ficha de Celestia restaurada para os valores padrão.');
     }
 
     // =========================================================================
     // INICIALIZAÇÃO
     // =========================================================================
-    window.onload = function () {
+    window.addEventListener('DOMContentLoaded', () => {
       loadState();
-      renderAbilitiesAndSaves();
-      renderSkills();
-      renderSpellCards();
-      renderInteractiveTrackers();
-    };
+      renderStaticLists();
+      syncInputsFromState();
+    });
   </script>
 </body>
 </html>
